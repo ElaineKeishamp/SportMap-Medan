@@ -1,0 +1,1 @@
+{"image":"data/heatmap.png","bounds":[[3.487620391124835,98.59246449593911],[3.797064206884051,98.74546279678174]],"image_crs":"EPSG:3857","radius_m":1000,"pixel_m":50,"kernel":"quartic","unit":"relative kernel sum","min":0,"max":2.807203769683838,"colors":["#ffffb2","#fecc5c","#fd8d3c","#f03b20","#bd0026"],"input_count":44}

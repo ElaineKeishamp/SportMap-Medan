@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Peta fasilitas olahraga hasil survei di Kota Medan, dengan analisis persebaran, jumlah per kecamatan, dan jangkauan.">
+  <title>SportMap Medan — Peta Fasilitas Olahraga</title>
+  <link rel="icon" href="./assets/favicon.png">
+  <link rel="stylesheet" href="./assets/leaflet/leaflet.css">
+  <link rel="stylesheet" href="./assets/style.css">
+  <script defer src="./assets/leaflet/leaflet.js"></script>
+  <script defer src="./assets/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#map">Langsung ke peta</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html" aria-label="SportMap Medan, beranda">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>SportMap <strong>Medan</strong></span>
+      </a>
+      <nav class="site-nav" aria-label="Navigasi utama">
+        <a href="#peta" aria-current="page">Peta</a>
+        <a href="#ringkasan">Ringkasan</a>
+        <a href="#sumber">Tentang</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="intro" id="peta" aria-labelledby="title">
+      <div>
+        <p class="survey-label">KOTA MEDAN <span aria-hidden="true">/</span> SURVEI NOVEMBER 2026</p>
+        <h1 id="title">Peta Fasilitas Olahraga</h1>
+      </div>
+      <dl class="headline-stats" aria-label="Ringkasan survei">
+        <div><dd data-stat="total">–</dd><dt>Fasilitas</dt></div>
+        <div><dd data-stat="categories">–</dd><dt>Jenis olahraga</dt></div>
+        <div><dd data-stat="districts">–</dd><dt>Kecamatan tercatat</dt></div>
+      </dl>
+    </section>
+
+    <p class="sample-note"><strong>Cakupan survei terbatas.</strong> <span id="sample-note-text">Angka pada peta menunjukkan fasilitas yang tercatat dalam survei.</span></p>
+    <section class="workspace" aria-label="Jelajahi peta">
+      <div class="map-column">
+        <div class="map-toolbar">
+          <div class="modes" role="group" aria-label="Tampilan peta">
+            <button type="button" data-mode="points" aria-pressed="true">Persebaran</button>
+            <button type="button" data-mode="counts" aria-label="Jumlah per kecamatan" aria-pressed="false"><span class="full-mode-label">Jumlah per kecamatan</span><span class="short-mode-label">Per kecamatan</span></button>
+            <button type="button" data-mode="density" aria-pressed="false">Kepadatan</button>
+            <button type="button" data-mode="coverage" aria-pressed="false">Jangkauan</button>
+            <button type="button" data-mode="heat" aria-pressed="false">Heatmap</button>
+          </div>
+          <label class="basemap-select"><span class="sr-only">Peta dasar</span>
+            <select id="basemap">
+              <option value="osm">Peta jalan</option>
+              <option value="outline">Peta batas</option>
+            </select>
+          </label>
+        </div>
+        <div class="map-stage">
+          <div id="map" tabindex="0" aria-label="Peta interaktif fasilitas olahraga Kota Medan"></div>
+          <p id="map-status" class="map-status" role="status" hidden></p>
+          <div class="map-buttons" role="group" aria-label="Kontrol peta">
+            <button type="button" id="zoom-in" aria-label="Perbesar" title="Perbesar">+</button>
+            <button type="button" id="zoom-out" aria-label="Perkecil" title="Perkecil">−</button>
+            <button type="button" id="reset-map" aria-label="Reset tampilan peta" title="Reset tampilan peta">⌂</button>
+          </div>
+          <details class="legend" id="legend" open>
+            <summary id="legend-title">Legenda</summary>
+            <div id="legend-content"></div>
+          </details>
+        </div>
+        <p class="map-caption" id="map-caption"></p>
+        <div class="map-actions">
+          <button type="button" id="locate">Lokasi saya</button>
+          <button type="button" id="share">Salin link tampilan</button>
+          <button type="button" id="download">Unduh GeoJSON hasil filter</button>
+        </div>
+        <p class="map-caption" id="action-status" role="status" hidden></p>
+      </div>
+
+      <details class="directory" id="directory" open>
+        <summary>Daftar fasilitas <span id="mobile-result-count"></span></summary>
+        <div class="directory-inner">
+          <div class="directory-controls">
+            <h2>Cari fasilitas</h2>
+            <label class="search-field">
+              <span class="sr-only">Nama fasilitas</span>
+              <span class="search-icon" aria-hidden="true"></span>
+              <input type="search" id="search" placeholder="Ketik nama fasilitas" autocomplete="off">
+            </label>
+            <div class="filters">
+              <label>Olahraga<select id="sport"><option value="">Semua olahraga</option></select></label>
+              <label>Kecamatan<select id="district"><option value="">Semua kecamatan</option></select></label>
+              <label>Tipe<select id="facility-type"><option value="">Semua tipe</option><option>Indoor</option><option>Outdoor</option></select></label>
+              <label>Satuan harga<select id="price-unit"><option value="">Semua satuan</option><option>per jam</option><option>per 2 jam</option><option>per orang</option><option>per bulan</option><option>gratis</option></select></label>
+            </div>
+            <div class="price-filters">
+              <label>Harga min (Rp)<input type="number" id="price-min" min="0" step="1" inputmode="numeric" disabled></label>
+              <label>Harga maks (Rp)<input type="number" id="price-max" min="0" step="1" inputmode="numeric" disabled></label>
+            </div>
+            <label class="open-filter"><input type="checkbox" id="open-now"> Buka sekarang menurut jam survei (WIB)</label>
+          </div>
+          <div class="list-header">
+            <span id="result-count" role="status" aria-live="polite">Memuat fasilitas…</span>
+            <button type="button" id="clear-filters" hidden>Hapus filter</button>
+          </div>
+          <ul id="results" class="results"></ul>
+        </div>
+      </details>
+    </section>
+
+    <section class="report" id="ringkasan" aria-labelledby="report-title">
+      <div class="report-head"><h2 id="report-title">Ringkasan survei</h2><p id="report-note"></p></div>
+      <div class="report-grid">
+        <div><h3>Fasilitas menurut olahraga</h3><ul id="category-chart" class="chart"></ul></div>
+        <div class="methods">
+          <h3>Cara membaca peta</h3>
+          <dl>
+            <div><dt>Persebaran</dt><dd>Tiap titik menunjukkan satu fasilitas yang masuk dalam data survei.</dd></div>
+            <div><dt>Jumlah per kecamatan</dt><dd>Warna makin gelap saat jumlah titik tercatat makin besar. Angka 0 berarti tidak ada titik survei di kecamatan tersebut.</dd></div>
+            <div><dt>Kepadatan</dt><dd>Jumlah fasilitas yang tercatat dibagi luas kecamatan pada batas studi, dalam fasilitas per km².</dd></div>
+            <div><dt>Jangkauan</dt><dd id="coverage-method"></dd></div>
+            <div><dt>Heatmap</dt><dd id="heat-method"></dd></div>
+          </dl>
+        </div>
+      </div>
+      <details class="district-report">
+        <summary>Cakupan 500 m dan kepadatan per kecamatan</summary>
+        <p id="coverage-summary"></p>
+        <p id="survey-priority"></p>
+        <p>Rasio per 10.000 penduduk memakai jumlah fasilitas survei 2026 dan jumlah penduduk kecamatan dari <a href="https://medankota.bps.go.id/id/statistics-table/2/MzEjMg%3D%3D/undefined">BPS Kota Medan 2024</a>.</p>
+        <div class="district-table" role="region" tabindex="0" aria-label="Tabel cakupan kecamatan">
+          <table>
+            <thead><tr><th scope="col">Kecamatan</th><th scope="col">Tercatat</th><th scope="col">Per km²</th><th scope="col">Per 10.000 penduduk</th><th scope="col">Dalam radius</th><th scope="col">Di luar radius (km²)</th></tr></thead>
+            <tbody id="district-stats"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <footer class="sources" id="sumber">
+      <h2>Tentang SportMap Medan</h2>
+      <p>Proyek kelompok praktikum SIG untuk memetakan fasilitas olahraga yang tercatat dalam survei November 2026. Data diolah dengan spatial join, hitung titik per kecamatan, buffer 500 m, irisan area, dan heatmap di QGIS.</p>
+      <p>Batas kecamatan berasal dari materi praktikum. Instansi penyedia, tahun, dan lisensinya masih perlu dikonfirmasi. Nama kecamatan mengikuti posisi titik pada poligon batas.</p>
+      <p>Peta dasar © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">kontributor OpenStreetMap</a>.</p>
+    </footer>
+  </main>
+
+  <dialog id="detail-dialog" aria-labelledby="detail-title">
+    <div class="dialog-top">
+      <h2 id="detail-title"></h2>
+      <form method="dialog"><button class="dialog-close" type="submit" aria-label="Tutup detail" autofocus>×</button></form>
+    </div>
+    <div id="detail-body"></div>
+  </dialog>
+  <noscript>Aktifkan JavaScript di browser untuk membuka peta.</noscript>
+</body>
+</html>
